@@ -1,12 +1,7 @@
-# GoldHEN-PS4
+# GoldHEN-PS4 — host web
 
-Respaldo público de GoldHEN v2.4b19.3 de SiSTRo, extraído de `GoldHEN_v2.4b19.3.7z`.
+Este repositorio contiene el host web derivado del proyecto original de GamerReady para PS4. La página y sus scripts de exploit pertenecen a sus autores originales; se conserva el crédito y la fuente: https://github.com/GamerReady/op1 (https://gamerready.github.io/op1/).
 
-[Descargar goldhen.bin](https://github.com/AlexRamirez503/GoldHEN-PS4/raw/refs/heads/main/goldhen.bin)
+El payload `bin/goldhen.bin` proviene de GoldHEN v2.4b19.3 suministrado por el propietario de este repositorio. El archivo original también se conserva en `goldhen.bin`.
 
-La descarga solo guarda una copia del archivo. No instala ni activa GoldHEN en la PS4.
-
-## Verificación de la copia
-
-- Tamaño de 326 808 bytes
-- SHA-256 del archivo extraído `5c7b538a208b511785b803f37e285a403fbc2995f71a67ea7cea9b0c95f417cd`
+La página requiere un firmware compatible y debe iniciarse desde el navegador de la PS4; GitHub Pages no ejecuta GoldHEN al encender la consola ni instala software automáticamente. El uso puede causar bloqueos o reinicios de la consola. No uses funciones online/PSN con una consola modificada.

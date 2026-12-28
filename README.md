@@ -1,10 +1,10 @@
 # GoldHEN-PS4
 
-Respaldo privado de GoldHEN v2.4b19.3 de SiSTRo, extraído de `GoldHEN_v2.4b19.3.7z`.
+Respaldo público de GoldHEN v2.4b19.3 de SiSTRo, extraído de `GoldHEN_v2.4b19.3.7z`.
 
 [Descargar goldhen.bin](https://github.com/AlexRamirez503/GoldHEN-PS4/raw/refs/heads/main/goldhen.bin)
 
-Iniciá sesión en GitHub con una cuenta autorizada para descargarlo. La descarga solo guarda una copia del archivo. No instala ni activa GoldHEN en la PS4.
+La descarga solo guarda una copia del archivo. No instala ni activa GoldHEN en la PS4.
 
 ## Verificación de la copia
 

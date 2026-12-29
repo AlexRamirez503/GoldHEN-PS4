@@ -77,14 +77,10 @@
   PAYLOAD_URL = asset(PAYLOAD_URL);
   var lastActivity = Date.now();
 
-  /* ---- the two big files, fetched while the exploit works ------------
-     The font and the 326 KB payload used to be fetched with a
-     SYNCHRONOUS XMLHttpRequest inside the heap groom -- a blocking read
-     in the middle of the window that decides the outcome. Asking for
-     them as soon as this file is parsed takes the wait off the critical
-     path: the bytes are already in memory by the time the chain gets
-     there, and if a request did not land in time the old blocking read
-     still runs, so nothing that used to work stops working. */
+  /* ---- prefetch only the font before the memory-sensitive stage --------
+     The font's old synchronous read happened inside the heap groom, so it
+     is fetched early. Keep the 326 KB GoldHEN payload out of memory here:
+     the later stage fetches it asynchronously and awaits it before exec. */
   var T0 = Date.now();
   var PRE = { font: null, payload: null, tFont: -1, tPayload: -1, pending: {} };
   function fms() { return Date.now() - T0; }
@@ -116,7 +112,6 @@
     });
   }
   prefetchBytes(asset("fonts/f1405.ttf"), "font");
-  prefetchBytes(PAYLOAD_URL, "payload");
 
   /* Send the log tail to the opt-in Discord webhook (load.html sets
      window.__grSendWebhook from ?webhook=...). Used for STARTED, each

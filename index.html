@@ -150,11 +150,6 @@ html[dir="rtl"] .lbl{white-space:normal}
     }
 
     function showPicker(isSupported) {
-        /* Launch only for the user's confirmed PS4 firmware 14.05. */
-        if (isSupported && fwnum === 1405) {
-            go("goldhen");
-            return;
-        }
         var picker = $("picker");
         var container = $("btn-container");
         var ptitle = $("picker-title");

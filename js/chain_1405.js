@@ -355,22 +355,23 @@ function run(){
     if(!owner){
       plog("X1408S-MISS","last="+hx(u8,0,48));
       /* This miss is still in the early FontFace reclaim stage, before the
-         kernel stage writes anything. One clean page reload is safe and can
-         give the timing-sensitive reclaim a fresh heap layout. Do not loop:
-         the session flag caps this recovery at one automatic retry. */
-      var earlyRetry=false;
+         kernel stage writes anything. A bounded set of clean reloads is safe
+         here and can give the timing-sensitive reclaim a fresh heap layout. */
+      var earlyRetry=false, earlyTry=0, earlyMax=4;
       try{
-        if(sessionStorage.getItem("x1408s_early_try")!=="1"){
-          sessionStorage.setItem("x1408s_early_try","1");
+        earlyTry=parseInt(sessionStorage.getItem("x1408s_early_try")||"0",10)||0;
+        if(earlyTry<earlyMax){
+          earlyTry++;
+          sessionStorage.setItem("x1408s_early_try",String(earlyTry));
           earlyRetry=true;
         }
       }catch(e){}
       if(earlyRetry){
-        plog("X1408S-RETRY","early FontFace reclaim miss; clean reload 1/1");
+        plog("X1408S-RETRY","early FontFace reclaim miss; clean reload "+earlyTry+"/"+earlyMax);
         setTimeout(function(){ location.reload(); },1000);
         return;
       }
-      plog("X1408S-NOWIN","early FontFace reclaim missed after one clean retry");
+      plog("X1408S-NOWIN","early FontFace reclaim missed after "+earlyMax+" clean retries");
       return;
     }
     try{ sessionStorage.removeItem("x1408s_early_try"); }catch(e){}

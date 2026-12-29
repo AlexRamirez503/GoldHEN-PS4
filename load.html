@@ -151,6 +151,23 @@
         }
       })();
       var urlParams = new URLSearchParams(rawQuery);
+      var bootLogMode = urlParams.get("log") === "1";
+      window.__grBootLogMode = bootLogMode;
+      window.__grBootNote = function (text) {
+        if (!bootLogMode) return;
+        try {
+          document.body.className = "log";
+          var state = document.getElementById("state");
+          var out = document.getElementById("out");
+          if (state) state.textContent = String(text);
+          if (out) {
+            var lines = (out.textContent ? out.textContent + "\n" : "") + String(text);
+            out.textContent = lines.length > 12000 ? lines.slice(-12000) : lines;
+            out.scrollTop = out.scrollHeight;
+          }
+        } catch (e) {}
+      };
+      window.__grBootNote("BOOT: load.html ejecutado; UA=" + navigator.userAgent);
       var payload = urlParams.get("payload");
       if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
 
@@ -281,7 +298,8 @@
       }
 
       function loaderError() {
-        document.body.className = "fail";
+        if (window.__grBootNote) window.__grBootNote("ERROR: no se pudo cargar ./js/jb.js");
+        if (!window.__grBootLogMode) document.body.className = "fail";
         var m = grT("loader_error");
         document.getElementById("msg").textContent = m;
         if (typeof window.__grSendWebhook === "function") {
@@ -305,24 +323,30 @@
       (function () {
         var fw = window.grFwStr || "";
         var gated = fw === "14.04" || fw === "14.05";
+        var bootNote = window.__grBootNote || function () {};
         var started = false;
         function startJb() {
           if (started) return;
           started = true;
+          bootNote("BOOT: iniciando js/jb.js; firmware=" + (fw || "no detectado"));
           var s = document.createElement("script");
           s.type = "module";
           s.src = "./js/jb.js";
+          s.onload = function () { bootNote("BOOT: módulo js/jb.js cargado"); };
           s.onerror = function () {
+            bootNote("ERROR: fallo al descargar/ejecutar js/jb.js");
             if (typeof loaderError === "function") loaderError();
           };
           document.body.appendChild(s);
         }
         var ac = window.applicationCache;
+        bootNote("CACHE: firmware=" + (fw || "no detectado") + "; estado=" + (ac ? ac.status : "no disponible"));
         if (!gated || !ac || ac.status === ac.UNCACHED) { startJb(); return; }
         var settled = false;
         function settle(newCacheReady) {
           if (settled) return;
           settled = true;
+          bootNote("CACHE: comprobación terminada; caché nueva=" + (newCacheReady ? "sí" : "no"));
           if (newCacheReady) {
             var swapped = false;
             try { swapped = sessionStorage.getItem("gr_cache_swap") === "1"; } catch (e) {}

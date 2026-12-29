@@ -355,14 +355,15 @@ function run(){
     if(!owner){
       plog("X1408S-MISS","last="+hx(u8,0,48));
       /* This miss is still in the early FontFace reclaim stage, before the
-         kernel stage writes anything. A bounded set of clean reloads is safe
-         here and can give the timing-sensitive reclaim a fresh heap layout. */
-      var earlyRetry=false, earlyTry=0, earlyMax=4;
+         kernel stage writes anything. One clean reload is the conservative
+         recovery: it can refresh the heap without repeatedly pressuring the
+         PS4 browser's limited memory. */
+      var earlyRetry=false, earlyTry=0, earlyMax=1, earlyKey="x1408s_early_try_rev31";
       try{
-        earlyTry=parseInt(sessionStorage.getItem("x1408s_early_try")||"0",10)||0;
+        earlyTry=parseInt(sessionStorage.getItem(earlyKey)||"0",10)||0;
         if(earlyTry<earlyMax){
           earlyTry++;
-          sessionStorage.setItem("x1408s_early_try",String(earlyTry));
+          sessionStorage.setItem(earlyKey,String(earlyTry));
           earlyRetry=true;
         }
       }catch(e){}
@@ -374,7 +375,7 @@ function run(){
       plog("X1408S-NOWIN","early FontFace reclaim missed after "+earlyMax+" clean retries");
       return;
     }
-    try{ sessionStorage.removeItem("x1408s_early_try"); }catch(e){}
+    try{ sessionStorage.removeItem("x1408s_early_try_rev31"); }catch(e){}
     plog("X1408S-STR","name="+ownerName+" len="+ownerLen+" h="+hx(u8,0,40));
     function rawRead(addr, n){
       dv.setUint32(4, n+8, true);
